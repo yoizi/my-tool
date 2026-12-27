@@ -1835,7 +1835,7 @@ async function fetchRemoteEndpoints(env, ua = "") {
  * @param {string} [ua] 访问者请求的 User-Agent（原样透传给上游；空串则上游请求不设置 UA 头）
  * @returns {Promise<object>} 本次请求使用的端点配置（永不为 null）
  */
-async function resolveEndpoints(env, ua = "") {
+async function resolveEndpoints(env, ua = "", best = false) {
     const base = isPlainObject(CFG.endpoints) ? CFG.endpoints : {};
     const remote = await fetchRemoteEndpoints(env, ua);
     const merged = { ...base, ...(remote || {}) };
@@ -1847,7 +1847,7 @@ async function resolveEndpoints(env, ua = "") {
             if (!hasOwn(remote, protocol)) delete merged[protocol];
         }
     }
-    return merged;
+    if (best) merged.AmneziaWG = { ips: ["188.114.96.0/24", "188.114.97.0/24", "188.114.98.0/24", "188.114.99.0/24", "162.159.193.0/24", "162.159.195.0/24", "188.114.96.0/24", "188.114.97.0/24", "188.114.98.0/24", "188.114.99.0/24", "162.159.193.0/24", "162.159.195.0/24", "188.114.96.0/24", "188.114.97.0/24", "188.114.98.0/24"], ports: [2408, 500, 1701, 4500] }; return merged;
 }
 
 /**
@@ -3806,7 +3806,7 @@ async function loadVPNGatePool(env) {
         merged = stock;
     }
     logVpnGatePoolStats(stock.length, fresh.length, merged);
-    return merged;
+  return merged;
 }
 
 /* ============================================================================
@@ -4466,7 +4466,7 @@ async function handleSub(env, url, ua, includeIpv6 = false) {
             // resolveEndpoints 失败时回退内置 CFG.endpoints。订阅照常 200。
             const [vpnGateNodes, endpoints] = await Promise.all([
                 loadVPNGatePool(env),
-                resolveEndpoints(env, ua),
+                resolveEndpoints(env, ua, url.searchParams.get("best") === "1"),
             ]);
             body = 生成完整配置(wg, masque, vpnGateNodes, endpoints, includeIpv6);
         }
